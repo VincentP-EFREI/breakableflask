@@ -133,9 +133,14 @@ def cookie():
     if request.method == 'POST':
         cookieValue = request.form['value']
         value = cookieValue
-    elif 'value' in request.cookies:
-        cookieValue = pickle.loads(b64decode(request.cookies['value'])) 
-    
+    elif request.method == 'GET':
+        if 'value' in request.cookies:
+            try:
+                cookieValue = pickle.loads(b64decode(request.cookies['value'])) 
+            except Execption:
+                cookieValue = None
+    else:
+        return "Request method not allowed", 405
         
     form = """
     <html>
@@ -150,7 +155,7 @@ def cookie():
     """
     resp = make_response(form)
     
-    if value:
+    if value in not None:
         resp.set_cookie('value', b64encode(pickle.dumps(value)))
 
     return resp
